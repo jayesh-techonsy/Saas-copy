@@ -694,8 +694,14 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 ERP_BASE_URL = settings.ERP_BASE_URL
 ERP_API_TOKEN = settings.ERP_API_TOKEN
 
-UPLOAD_DIR = "/mnt/data"
-os.makedirs(UPLOAD_DIR, exist_ok=True)
+# Use a writable directory for Render deployment
+UPLOAD_DIR = os.getenv("UPLOAD_DIR", "/tmp/uploads")
+try:
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
+except PermissionError:
+    # Fallback to /tmp if the specified directory is not writable
+    UPLOAD_DIR = "/tmp/uploads"
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 
 @router.get("/get-issues")
